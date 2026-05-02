@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QC Smart Processor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap');
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="bg-gray-50 text-gray-900">
+
+    <nav class="bg-indigo-700 text-white p-4 shadow-lg">
+        <div class="container mx-auto flex justify-between items-center">
+            <h1 class="text-2xl font-bold flex items-center gap-2">
+                <i class="fas fa-microchip"></i> QC Smart Processor
+            </h1>
+            <div class="text-sm bg-indigo-800 px-3 py-1 rounded-full border border-indigo-500">
+                작성자: QC팀 김해찬 [cite: 25]
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mx-auto p-6">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500">
+                <p class="text-gray-500 text-sm font-semibold uppercase">리드타임 절감률 </p>
+                <h3 class="text-3xl font-bold text-blue-600">40% +</h3>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-green-500">
+                <p class="text-gray-500 text-sm font-semibold uppercase">판정 상태</p>
+                <h3 class="text-3xl font-bold text-green-600">실시간 검증 중</h3>
+            </div>
+            <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-indigo-500">
+                <p class="text-gray-500 text-sm font-semibold uppercase">자동화 엔진 [cite: 22]</p>
+                <h3 class="text-3xl font-bold text-indigo-600">GAS 기반</h3>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+            <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-envelope-open-text text-indigo-600"></i> 메일 수신 및 추출 [cite: 13, 27]
+                </h2>
+                <div class="space-y-4">
+                    <div class="p-4 bg-gray-50 rounded-lg border border-gray-200">
+                        <label class="block text-xs font-bold text-gray-500 mb-1">메일 제목</label>
+                        <input type="text" value="[공정완료] Line-A 측정 데이터 발송" class="w-full bg-white border border-gray-300 rounded px-2 py-1 text-sm mb-3" readonly>
+                        
+                        <label class="block text-xs font-bold text-gray-500 mb-1">본문 데이터 (D) [cite: 23]</label>
+                        <input id="inputValue" type="number" step="0.01" value="12.45" class="w-full border-2 border-indigo-500 rounded px-3 py-2 text-lg font-bold focus:outline-none focus:ring-2 focus:ring-indigo-300">
+                        <p class="text-[10px] text-gray-400 mt-1 italic">*메일 본문에서 '측정치'만 자동 추출된 값입니다[cite: 27].</p>
+                    </div>
+
+                    <div class="p-4 bg-indigo-50 rounded-lg border border-indigo-100">
+                        <h4 class="text-xs font-bold text-indigo-700 mb-3 underline">기준 범위 설정 (Spec) [cite: 15, 27]</h4>
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-[10px] text-gray-500">하한값 (L)</label>
+                                <input id="lowerBound" type="number" value="10.00" class="w-full border rounded px-2 py-1 text-sm font-semibold">
+                            </div>
+                            <div>
+                                <label class="block text-[10px] text-gray-500">상한값 (U)</label>
+                                <input id="upperBound" type="number" value="15.00" class="w-full border rounded px-2 py-1 text-sm font-semibold">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <button onclick="runValidation()" class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-bold py-3 rounded-lg transition duration-200 shadow-md">
+                        데이터 검증 실행
+                    </button>
+                </div>
+            </div>
+
+            <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-md">
+                <h2 class="text-lg font-bold mb-4 flex items-center gap-2">
+                    <i class="fas fa-vial text-indigo-600"></i> 판정 결과 및 후속 조치 [cite: 16, 24]
+                </h2>
+                
+                <div id="resultDisplay" class="flex flex-col items-center justify-center p-10 border-2 border-dashed border-gray-200 rounded-xl transition-all duration-500">
+                    <i class="fas fa-clipboard-check text-5xl text-gray-300 mb-4"></i>
+                    <p class="text-gray-500 font-medium">검증 버튼을 누르면 판정 로직이 실행됩니다.</p>
+                </div>
+
+                <div class="mt-8">
+                    <h3 class="text-sm font-bold text-gray-700 mb-3">프로세스 자동화 로그 (History)</h3>
+                    <div class="overflow-x-auto text-xs">
+                        <table class="w-full border-collapse">
+                            <thead>
+                                <tr class="bg-gray-100 text-left">
+                                    <th class="p-2 border">Timestamp</th>
+                                    <th class="p-2 border">Value</th>
+                                    <th class="p-2 border">Result</th>
+                                    <th class="p-2 border">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="logTableBody">
+                                </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function runValidation() {
+            const D = parseFloat(document.getElementById('inputValue').value);
+            const L = parseFloat(document.getElementById('lowerBound').value);
+            const U = parseFloat(document.getElementById('upperBound').value);
+            const resultBox = document.getElementById('resultDisplay');
+            const logTable = document.getElementById('logTableBody');
+            
+            let isPass = D >= L && D <= U; // 판정 로직 [cite: 28]
+            
+            // 시각적 피드백 업데이트 [cite: 20, 27]
+            if (isPass) {
+                resultBox.className = "flex flex-col items-center justify-center p-10 border-2 border-green-500 bg-green-50 rounded-xl transition-all duration-300";
+                resultBox.innerHTML = `
+                    <div class="text-center animate-bounce">
+                        <i class="fas fa-check-circle text-6xl text-green-600 mb-2"></i>
+                        <h2 class="text-4xl font-black text-green-700">PASS (진행)</h2>
+                        <p class="text-green-600 mt-2 font-medium">정상 판정: 다음 공정 담당자에게 자동 전달 완료 [cite: 28]</p>
+                    </div>
+                `;
+                addLog(D, "PASS", "자동 Forward 실행");
+            } else {
+                resultBox.className = "flex flex-col items-center justify-center p-10 border-2 border-red-500 bg-red-50 rounded-xl transition-all duration-300";
+                resultBox.innerHTML = `
+                    <div class="text-center">
+                        <i class="fas fa-exclamation-triangle text-6xl text-red-600 mb-2 animate-pulse"></i>
+                        <h2 class="text-4xl font-black text-red-700">FAIL (불량)</h2>
+                        <p class="text-red-600 mt-2 font-medium">이탈 발생: 즉시 공정 중단 알림 발송됨 [cite: 29]</p>
+                    </div>
+                `;
+                addLog(D, "FAIL", "공정 중단 알림 발송");
+            }
+        }
+
+        function addLog(value, result, action) {
+            const logTable = document.getElementById('logTableBody');
+            const now = new Date().toLocaleTimeString();
+            const row = `
+                <tr class="hover:bg-gray-50">
+                    <td class="p-2 border text-gray-400">${now}</td>
+                    <td class="p-2 border font-bold">${value}</td>
+                    <td class="p-2 border">
+                        <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${result === 'PASS' ? 'bg-green-100 text-green-700' : 'bg-red-100 text-red-700'}">
+                            ${result}
+                        </span>
+                    </td>
+                    <td class="p-2 border text-gray-600">${action}</td>
+                </tr>
+            `;
+            logTable.insertAdjacentHTML('afterbegin', row);
+        }
+    </script>
+</body>
+</html>
